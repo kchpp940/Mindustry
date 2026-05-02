@@ -79,7 +79,6 @@ public class UI implements ApplicationListener, Loadable{
     public FullTextDialog fullText;
     public CampaignCompleteDialog campaignComplete;
     public CampaignRulesDialog campaignRules;
-    public SchematicPrecheckDialog precheck;
 
     public IntMap<Dialog> followUpMenus;
 
@@ -223,7 +222,6 @@ public class UI implements ApplicationListener, Loadable{
         fullText = new FullTextDialog();
         campaignComplete = new CampaignCompleteDialog();
         campaignRules = new CampaignRulesDialog();
-        precheck = new SchematicPrecheckDialog();
         followUpMenus = new IntMap<>();
 
         Group group = Core.scene.root;

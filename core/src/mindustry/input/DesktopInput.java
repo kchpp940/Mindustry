@@ -686,9 +686,8 @@ public class DesktopInput extends InputHandler{
             if(Core.input.keyDown(Binding.breakBlock)){
                 mode = none;
             }else if(!selectPlans.isEmpty()){
-                flushPlansWithPrecheck(selectPlans, false, () -> {
-                    movedPlan = true;
-                });
+                flushPlans(selectPlans);
+                movedPlan = true;
             }else if(isPlacing()){
                 selectX = cursorX;
                 selectY = cursorY;
@@ -761,11 +760,14 @@ public class DesktopInput extends InputHandler{
         if(Core.input.keyRelease(Binding.breakBlock) || Core.input.keyRelease(Binding.select)){
 
             if(mode == placing && block != null){ //touch up while placing, place everything in selection
-                boolean reverse = input.keyDown(Binding.boost);
-                flushPlansWithPrecheck(linePlans, reverse, () -> {
-                    linePlans.clear();
-                    Events.fire(new LineConfirmEvent());
-                });
+                if(input.keyDown(Binding.boost)){
+                    flushPlansReverse(linePlans);
+                }else{
+                    flushPlans(linePlans);
+                }
+
+                linePlans.clear();
+                Events.fire(new LineConfirmEvent());
             }else if(mode == breaking){ //touch up while breaking, break everything in selection
                 removeSelection(selectX, selectY, cursorX, cursorY, !Core.input.keyDown(Binding.schematicSelect) ? maxLength : Vars.maxSchematicSize);
                 if(lastSchematic != null){
