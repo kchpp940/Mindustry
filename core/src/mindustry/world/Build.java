@@ -159,6 +159,17 @@ public class Build{
         result.placeBegan(tile, previous, unit);
     }
 
+    public static PlaceValidation validatePlace(Block type, Team team, int x, int y, int rotation){
+        return validatePlace(type, team, x, y, rotation, true, true);
+    }
+
+    public static PlaceValidation validatePlace(Block type, Team team, int x, int y, int rotation, boolean checkVisible, boolean checkCoreRadius){
+        boolean ignoreUnitsValid = validPlaceIgnoreUnits(type, team, x, y, rotation, checkVisible, checkCoreRadius);
+        boolean hasUnitOverlap = !checkNoUnitOverlap(type, x, y);
+        Building enemyOverlap = (state.rules.placeRangeCheck && checkCoreRadius && !state.isEditor()) ? getEnemyOverlap(type, team, x, y) : null;
+        return PlaceValidation.create(ignoreUnitsValid, hasUnitOverlap, enemyOverlap);
+    }
+
     /** @return whether a tile can be placed at this location by this team. */
     public static boolean validPlace(Block type, Team team, int x, int y, int rotation){
         return validPlace(type, team, x, y, rotation, true);
@@ -171,7 +182,7 @@ public class Build{
 
     /** @return whether a tile can be placed at this location by this team. */
     public static boolean validPlace(Block type, Team team, int x, int y, int rotation, boolean checkVisible, boolean checkCoreRadius){
-        return validPlaceIgnoreUnits(type, team, x, y, rotation, checkVisible, checkCoreRadius) && checkNoUnitOverlap(type, x, y);
+        return validatePlace(type, team, x, y, rotation, checkVisible, checkCoreRadius).valid;
     }
 
     /** @return whether a tile can be placed at this location by this team. */
