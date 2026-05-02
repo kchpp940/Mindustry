@@ -127,6 +127,7 @@ public abstract class InputHandler implements InputProcessor, GestureListener{
     private WidgetGroup group = new WidgetGroup();
     private BuildPlan overlappingPlan = null;
     private Player overlappingPlayer = null;
+    private final SchematicPrecheckService precheckService = new SchematicPrecheckService();
 
     protected Eachable<BuildPlan> allPlans, allSelectLines, allRenderPlansConfig;
 
@@ -1830,6 +1831,54 @@ public abstract class InputHandler implements InputProcessor, GestureListener{
                 playerPlanTree.insert(copy);
             }
         }
+    }
+
+    protected void flushPlansWithPrecheck(Seq<BuildPlan> plans, boolean reverse, @Nullable Runnable onConfirmed){
+        if(plans.isEmpty()){
+            if(onConfirmed != null) onConfirmed.run();
+            return;
+        }
+
+        Team team = player.team();
+        Building core = team.core();
+
+        boolean canSkip = precheckService.canSkipPrecheck() ||
+            (net.client() && !player.isLocal()) ||
+            (state.rules.infiniteResources || team.rules().infiniteResources);
+
+        if(canSkip){
+            if(reverse){
+                flushPlansReverse(plans);
+            }else{
+                flushPlans(plans);
+            }
+            if(onConfirmed != null) onConfirmed.run();
+            return;
+        }
+
+        SchematicCheckResult result = precheckService.checkPlans(plans, team, core);
+
+        boolean shouldShowDialog = !result.allValid || result.hasIssue(PlacementCheckType.insufficientResources);
+
+        if(!shouldShowDialog){
+            if(reverse){
+                flushPlansReverse(plans);
+            }else{
+                flushPlans(plans);
+            }
+            if(onConfirmed != null) onConfirmed.run();
+            return;
+        }
+
+        ui.precheck.show(result, () -> {
+            if(reverse){
+                flushPlansReverse(plans);
+            }else{
+                flushPlans(plans);
+            }
+            if(onConfirmed != null) onConfirmed.run();
+        }, () -> {
+        });
     }
 
     protected void drawOverPlan(BuildPlan plan){
